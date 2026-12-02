@@ -1,0 +1,752 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIET Jhansi | Virtual Electronics Lab</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07145f;
+ font-family:Arial,sans-serif;
+ color:#17243a;
+}
+.page{
+ max-width:1200px;
+ margin:auto;
+ min-height:100vh;
+ background:white;
+ border:4px solid #07145f;
+}
+header{
+ background:#e8f5ff;
+ padding:14px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.brand{font-size:24px;color:#23809f;font-weight:bold}
+.seal{
+ border:3px double #172b79;
+ border-radius:50%;
+ padding:12px;
+ font-size:11px;
+ text-align:center;
+ font-weight:bold;
+ color:#172b79;
+}
+.heading{text-align:center;padding:12px;border-bottom:1px solid #ddd}
+.heading h2{margin:8px 0}
+.heading p{font-size:12px;color:#64748b}
+.namebox{
+ text-align:center;
+ background:#eff6ff;
+ padding:12px;
+}
+input[type=text]{
+ padding:10px;
+ border:1px solid #9eb9d7;
+ border-radius:7px;
+ width:220px;
+ max-width:90%;
+}
+.feedback{
+ display:none;
+ margin:12px;
+ padding:22px 8px;
+ text-align:center;
+ border-radius:12px;
+ font-size:clamp(24px,5vw,40px);
+ font-weight:900;
+}
+.feedback.show{display:block;animation:flash .55s 4}
+.right{background:#dcfce7;color:#08752e;border:3px solid #22c55e}
+.wrong{background:#fee2e2;color:#b91c1c;border:3px solid #ef4444}
+@keyframes flash{
+ 50%{opacity:.2;transform:scale(.98)}
+}
+.layout{
+ display:grid;
+ grid-template-columns:220px 1fr 210px;
+ gap:10px;
+ padding:10px;
+}
+.panel{border:1px solid #85b3df;min-width:0}
+.bar{
+ background:#347ff0;
+ color:white;
+ padding:9px;
+ font-size:12px;
+ font-weight:bold;
+}
+.content{padding:12px;font-size:12px;line-height:1.6}
+.content ol{padding-left:18px}
+.content li{margin-bottom:7px}
+.board{
+ background:#fafdff;
+ border:1px solid #d4e3f3;
+ border-radius:8px;
+ overflow:hidden;
+}
+svg{width:100%;height:auto;display:block}
+.wire{
+ stroke:#64748b;
+ stroke-width:3;
+ fill:none;
+ stroke-linecap:round;
+}
+.wire.done{stroke:#16a34a;stroke-width:4}
+.terminal{
+ fill:#f5a66d;
+ stroke:#754b31;
+ stroke-width:2;
+ cursor:pointer;
+}
+.terminal:hover{stroke:#2563eb;stroke-width:4}
+.terminal.selected{fill:#fde047;stroke:#d69e00;stroke-width:4}
+.terminal.bad{fill:#fca5a5;stroke:#dc2626;stroke-width:4}
+.terminal.good{fill:#86efac;stroke:#15803d;stroke-width:4}
+.part{fill:white;stroke:#26364a;stroke-width:2}
+.txt{font-size:12px;fill:#26364a}
+.small{font-size:10px;fill:#64748b}
+.instruction{
+ margin-top:10px;
+ padding:12px;
+ text-align:center;
+ background:#eff6ff;
+ border:1px solid #cbdff5;
+ border-radius:8px;
+ font-size:12px;
+}
+button{
+ border:0;
+ background:#287cf0;
+ color:white;
+ padding:10px 13px;
+ border-radius:6px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:3px;
+}
+.reset{background:#64748b}
+.status{
+ margin-top:10px;
+ padding:10px;
+ background:#eff6ff;
+ border:1px solid #cbdff5;
+ line-height:1.8;
+}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{border:1px solid #b6c9dc;padding:7px 3px;text-align:center}
+th{background:#e8f5ff}
+.footer{
+ text-align:center;
+ padding:15px;
+ background:#e8f5ff;
+ color:#34516d;
+ font-size:12px;
+ line-height:1.8;
+}
+input[type=range]{width:100%;accent-color:#287cf0}
+
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr 1.5fr}
+ .rightpanel{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .layout{grid-template-columns:1fr}
+ .centerpanel{grid-row:1}
+ .leftpanel{grid-row:2}
+ .rightpanel{grid-row:3;grid-column:auto}
+ .brand{font-size:20px}
+ .heading h2{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+ <div class="brand">⚗ Virtual Labs</div>
+ <div class="seal">BIET<br>JHANSI<br>2026</div>
+</header>
+
+<div class="heading">
+ <b>BUNDELKHAND INSTITUTE OF ENGINEERING & TECHNOLOGY, JHANSI</b>
+ <h2>Op-Amp as Comparator</h2>
+ <p>Automatic Night Lamp | B.Tech IT Branch | 2026–27</p>
+ <b>EXPERIMENT NO. 07</b>
+</div>
+
+<div class="namebox">
+ <label><b>Student Name (Optional):</b></label>
+ <br><br>
+ <input type="text" id="studentName"
+ placeholder="Enter your name">
+</div>
+
+<div id="feedback" class="feedback"></div>
+
+<div class="layout">
+
+<!-- INSTRUCTIONS -->
+<section class="panel leftpanel">
+ <div class="bar">INSTRUCTIONS</div>
+
+ <div class="content">
+  <b>Objective</b>
+  <p>Connect the circuit terminals yourself.</p>
+
+  <b>Procedure</b>
+  <ol>
+   <li>Select the first orange terminal.</li>
+   <li>Select its matching terminal.</li>
+   <li>Correct connection becomes green.</li>
+   <li>Wrong connection becomes red.</li>
+   <li>Complete all six connections.</li>
+  </ol>
+
+  <p><b>Tip:</b> You can use your finger on mobile or mouse on laptop.</p>
+
+  <div class="status">
+   Completed:
+   <b id="progress">0 / 6</b>
+   <br>
+   Action:
+   <b id="action">Select a terminal</b>
+  </div>
+ </div>
+
+ <div class="bar">EXPERIMENTAL TABLE</div>
+
+ <div class="content">
+  <table>
+   <thead>
+    <tr>
+     <th>No.</th>
+     <th>Connection</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody id="tableBody"></tbody>
+  </table>
+ </div>
+</section>
+
+<!-- CIRCUIT -->
+<section class="panel centerpanel">
+
+ <div class="bar">CIRCUIT CONNECTION BOARD</div>
+
+ <div class="content">
+  <div class="board">
+
+  <svg viewBox="0 0 620 420">
+
+   <!-- SUPPLY -->
+   <text x="25" y="25" class="txt">POWER SUPPLY</text>
+
+   <circle class="terminal" data-id="T1"
+    cx="65" cy="65" r="12"/>
+   <circle class="terminal" data-id="T2"
+    cx="155" cy="65" r="12"/>
+
+   <text x="57" y="45" class="small">1</text>
+   <text x="150" y="45" class="small">2</text>
+
+   <path class="wire" d="M77 65 H143"/>
+
+   <!-- LDR -->
+   <rect x="100" y="100" width="35" height="55"
+    class="part"/>
+   <path d="M106 110 L129 145 M129 110 L106 145"
+    stroke="#64748b" stroke-width="2"/>
+   <text x="103" y="170" class="small">LDR</text>
+
+   <!-- SENSOR -->
+   <circle class="terminal" data-id="T3"
+    cx="65" cy="215" r="12"/>
+   <circle class="terminal" data-id="T4"
+    cx="155" cy="215" r="12"/>
+
+   <text x="55" y="240" class="small">3</text>
+   <text x="150" y="240" class="small">4</text>
+
+   <rect x="90" y="260" width="70" height="30"
+    class="part"/>
+   <text x="103" y="280" class="small">R1 10K</text>
+
+   <!-- REFERENCE -->
+   <circle class="terminal" data-id="T5"
+    cx="65" cy="350" r="12"/>
+   <circle class="terminal" data-id="T6"
+    cx="155" cy="350" r="12"/>
+
+   <text x="55" y="375" class="small">5</text>
+   <text x="150" y="375" class="small">6</text>
+
+   <rect x="90" y="320" width="40" height="20"
+    class="part"/>
+   <text x="92" y="312" class="small">PRESET</text>
+
+   <!-- OP AMP -->
+   <path class="part" d="M310 110 L310 300 L450 205 Z"/>
+
+   <text x="330" y="175" class="txt">−</text>
+   <text x="330" y="245" class="txt">+</text>
+   <text x="360" y="205" class="txt">OP-AMP</text>
+   <text x="370" y="225" class="small">IC 741</text>
+
+   <circle class="terminal" data-id="T7"
+    cx="310" cy="175" r="12"/>
+   <circle class="terminal" data-id="T8"
+    cx="310" cy="245" r="12"/>
+
+   <text x="285" y="150" class="small">7 (−)</text>
+   <text x="285" y="275" class="small">8 (+)</text>
+
+   <!-- OUTPUT -->
+   <circle class="terminal" data-id="T9"
+    cx="450" cy="205" r="12"/>
+   <circle class="terminal" data-id="T10"
+    cx="545" cy="205" r="12"/>
+
+   <text x="440" y="180" class="small">9 OUT</text>
+   <text x="535" y="180" class="small">10</text>
+
+   <rect x="470" y="245" width="65" height="30"
+    class="part"/>
+   <text x="478" y="265" class="small">220 OHM</text>
+
+   <!-- LED -->
+   <circle cx="545" cy="320" r="15"
+    id="led" fill="#64748b"
+    stroke="#334155" stroke-width="2"/>
+
+   <text x="525" y="350" class="small">LED</text>
+
+   <circle class="terminal" data-id="T11"
+    cx="545" cy="385" r="12"/>
+   <circle class="terminal" data-id="T12"
+    cx="450" cy="385" r="12"/>
+
+   <text x="530" y="410" class="small">11</text>
+   <text x="440" y="410" class="small">12 GND</text>
+
+   <!-- STUDENT WIRES -->
+   <g id="dynamicWires"></g>
+
+  </svg>
+  </div>
+
+  <div class="instruction" id="wireInstruction">
+   Select any terminal to start connecting.
+  </div>
+
+ </div>
+</section>
+
+<!-- CONTROLS -->
+<section class="panel rightpanel">
+ <div class="bar">CONTROLS</div>
+
+ <div class="content">
+
+  <b>Light Intensity</b>
+  <input type="range" id="light"
+   min="0" max="100" value="80">
+
+  <p id="lightValue">80%</p>
+
+  <b>Reference Voltage</b>
+  <input type="range" id="reference"
+   min="0.5" max="4.5" step="0.1" value="2.5">
+
+  <p id="refValue">2.5 V</p>
+
+  <div class="status">
+   Sensor Voltage:
+   <b id="sensorValue">4.04 V</b>
+   <br>
+   Lamp:
+   <b id="lampValue">OFF</b>
+  </div>
+
+  <br>
+
+  <button onclick="resetCircuit()">Restart</button>
+  <button class="reset" onclick="clearFeedback()">Clear</button>
+
+ </div>
+</section>
+
+</div>
+
+<div class="footer">
+ <b>BIET Jhansi · IT Branch · 2026–27</b>
+ <br>
+ Electronics Virtual Lab
+ <br>
+ <b>— Shobhit Rathaur</b>
+</div>
+
+</div>
+
+<script>
+
+// CORRECT CONNECTIONS
+
+const connections = [
+ {a:"T1",b:"T2",name:"Power Supply"},
+ {a:"T3",b:"T4",name:"LDR Sensor"},
+ {a:"T5",b:"T6",name:"Reference Divider"},
+ {a:"T7",b:"T8",name:"Op-Amp Inputs"},
+ {a:"T9",b:"T10",name:"Output Connection"},
+ {a:"T11",b:"T12",name:"LED Ground"}
+];
+
+const positions = {
+ T1:[65,65],T2:[155,65],
+ T3:[65,215],T4:[155,215],
+ T5:[65,350],T6:[155,350],
+ T7:[310,175],T8:[310,245],
+ T9:[450,205],T10:[545,205],
+ T11:[545,385],T12:[450,385]
+};
+
+let completed = new Set();
+let selected = null;
+let flashTimer;
+
+// OPTIONAL NAME
+function nameText(){
+ const name=document.getElementById("studentName").value.trim();
+ return name ? name+", " : "";
+}
+
+// VOICE FEEDBACK
+function voice(message){
+ if(!window.speechSynthesis)return;
+
+ speechSynthesis.cancel();
+
+ const speech=new SpeechSynthesisUtterance(message);
+ speech.lang="en-IN";
+ speech.rate=0.95;
+
+ speechSynthesis.speak(speech);
+}
+
+// WRONG CONNECTION BUZZER
+function buzzer(){
+ try{
+  const ctx=new (window.AudioContext ||
+   window.webkitAudioContext)();
+
+  const oscillator=ctx.createOscillator();
+  const gain=ctx.createGain();
+
+  oscillator.type="square";
+  oscillator.frequency.value=180;
+  gain.gain.value=0.12;
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+
+  oscillator.start();
+  oscillator.stop(ctx.currentTime+0.35);
+
+ }catch(e){}
+}
+
+// FLASHING FEEDBACK
+function showFeedback(type){
+
+ const box=document.getElementById("feedback");
+
+ box.className="feedback show "+type;
+
+ if(type==="right"){
+
+  box.innerHTML="👍 RIGHT CONNECTION!";
+
+  voice(nameText()+"Right connection! Thumbs up!");
+
+ }else{
+
+  box.innerHTML=
+   "❌ WRONG CONNECTION!<br>TRY AGAIN!";
+
+  voice(nameText()+"Wrong connection. Try again!");
+
+  buzzer();
+ }
+
+ clearTimeout(flashTimer);
+
+ flashTimer=setTimeout(()=>{
+  box.className="feedback";
+ },3000);
+}
+
+// MATCH CONNECTION
+function findPair(a,b){
+
+ return connections.findIndex(c=>
+  (c.a===a && c.b===b) ||
+  (c.a===b && c.b===a)
+ );
+}
+
+// DRAW CONNECTED WIRES
+function drawWires(){
+
+ const group=document.getElementById("dynamicWires");
+
+ group.innerHTML="";
+
+ completed.forEach(index=>{
+
+  const c=connections[index];
+
+  const p1=positions[c.a];
+  const p2=positions[c.b];
+
+  const line=document.createElementNS(
+   "http://www.w3.org/2000/svg","line"
+  );
+
+  line.setAttribute("x1",p1[0]);
+  line.setAttribute("y1",p1[1]);
+  line.setAttribute("x2",p2[0]);
+  line.setAttribute("y2",p2[1]);
+  line.setAttribute("class","wire done");
+
+  group.appendChild(line);
+ });
+}
+
+// UPDATE TABLE
+function updateTable(){
+
+ const body=document.getElementById("tableBody");
+
+ body.innerHTML="";
+
+ connections.forEach((c,i)=>{
+
+  const row=document.createElement("tr");
+
+  row.innerHTML=`
+   <td>${i+1}</td>
+   <td>${c.name}</td>
+   <td style="color:${completed.has(i)?"green":"#b45309"}">
+    <b>${completed.has(i)?"RIGHT ✓":"PENDING"}</b>
+   </td>
+  `;
+
+  body.appendChild(row);
+ });
+
+ document.getElementById("progress").textContent=
+  completed.size+" / "+connections.length;
+
+ if(completed.size===connections.length){
+
+  document.getElementById("action").textContent=
+   "Experiment Completed!";
+
+  document.getElementById("wireInstruction").innerHTML=
+   "<b style='color:green'>🎉 Congratulations! All connections completed!</b>";
+
+  document.getElementById("led").setAttribute("fill","#fde047");
+
+  document.getElementById("feedback").className="feedback show right";
+  document.getElementById("feedback").textContent=
+   "🎉 EXPERIMENT COMPLETED!";
+
+  voice(nameText()+"Congratulations! Experiment completed!");
+
+ }else{
+
+  document.getElementById("action").textContent=
+   "Continue connecting";
+
+  document.getElementById("led").setAttribute("fill","#64748b");
+ }
+}
+
+// SELECT TERMINALS
+function selectTerminal(id){
+
+ if(completed.size===connections.length)return;
+
+ const nodes=document.querySelectorAll(".terminal");
+
+ if(selected===null){
+
+  selected=id;
+
+  nodes.forEach(n=>n.classList.remove("selected"));
+
+  document.querySelector(
+   '[data-id="'+id+'"]'
+  ).classList.add("selected");
+
+  document.getElementById("action").textContent=
+   "Select matching terminal";
+
+  document.getElementById("wireInstruction").innerHTML=
+   "<b>Selected "+id+"</b> — now select its matching terminal.";
+
+  return;
+ }
+
+ if(selected===id){
+
+  selected=null;
+
+  nodes.forEach(n=>n.classList.remove("selected"));
+
+  document.getElementById("action").textContent=
+   "Selection cancelled";
+
+  return;
+ }
+
+ const index=findPair(selected,id);
+
+ if(index!==-1 && !completed.has(index)){
+
+  completed.add(index);
+
+  document.querySelectorAll(".terminal").forEach(n=>{
+   if(n.dataset.id===selected || n.dataset.id===id){
+    n.classList.add("good");
+   }
+  });
+
+  selected=null;
+
+  showFeedback("right");
+
+  document.getElementById("wireInstruction").innerHTML=
+   "<b style='color:green'>Correct connection completed!</b>";
+
+ }else{
+
+  const first=selected;
+  selected=null;
+
+  document.querySelectorAll(".terminal").forEach(n=>{
+   if(n.dataset.id===first || n.dataset.id===id){
+    n.classList.add("bad");
+
+    setTimeout(()=>{
+     n.classList.remove("bad");
+    },1000);
+   }
+   n.classList.remove("selected");
+  });
+
+  document.getElementById("wireInstruction").innerHTML=
+   "<b style='color:red'>Wrong connection! Try again.</b>";
+
+  showFeedback("wrong");
+ }
+
+ drawWires();
+ updateTable();
+}
+
+// TERMINAL CLICK EVENTS
+document.querySelectorAll(".terminal").forEach(node=>{
+
+ node.addEventListener("click",()=>{
+  selectTerminal(node.dataset.id);
+ });
+
+});
+
+// RESET
+function resetCircuit(){
+
+ completed.clear();
+ selected=null;
+
+ document.querySelectorAll(".terminal").forEach(n=>{
+  n.classList.remove("selected","good","bad");
+ });
+
+ document.getElementById("feedback").className="feedback";
+
+ document.getElementById("wireInstruction").textContent=
+  "Select any terminal to start connecting.";
+
+ document.getElementById("action").textContent=
+  "Select a terminal";
+
+ document.getElementById("dynamicWires").innerHTML="";
+
+ updateTable();
+}
+
+// CLEAR MESSAGE
+function clearFeedback(){
+ document.getElementById("feedback").className="feedback";
+}
+
+// LIGHT CONTROLS
+document.getElementById("light").addEventListener("input",function(){
+
+ const light=Number(this.value);
+ const sensor=0.2+(light*0.048);
+
+ document.getElementById("lightValue").textContent=
+  light+"%";
+
+ document.getElementById("sensorValue").textContent=
+  sensor.toFixed(2)+" V";
+
+ updateLamp();
+});
+
+// REFERENCE VOLTAGE
+document.getElementById("reference").addEventListener("input",function(){
+
+ document.getElementById("refValue").textContent=
+  Number(this.value).toFixed(1)+" V";
+
+ updateLamp();
+});
+
+// COMPARATOR OUTPUT DEMO
+function updateLamp(){
+
+ const light=Number(document.getElementById("light").value);
+ const sensor=0.2+(light*0.048);
+ const reference=Number(document.getElementById("reference").value);
+
+ const lamp=(sensor<reference);
+
+ document.getElementById("lampValue").textContent=
+  lamp?"ON":"OFF";
+
+ document.getElementById("led").setAttribute(
+  "fill",lamp?"#fde047":"#64748b"
+ );
+}
+
+// INITIALIZE
+updateTable();
+updateLamp();
+
+</script>
+
+</body>
+                                         </html>
+     
